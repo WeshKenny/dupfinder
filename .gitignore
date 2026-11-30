@@ -1,0 +1,19 @@
+# Fertig gebaute Programme
+dupfinder
+dupfinder.exe
+*.exe
+dist/
+
+# Testausgaben
+*.out
+coverage.*
+
+# Editor / Betriebssystem
+.vscode/
+.idea/
+.zed/
+.DS_Store
+Thumbs.db
+
+# Geheimnisse – gehören nie ins Repo
+.env
