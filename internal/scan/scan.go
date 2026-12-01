@@ -9,3 +9,12 @@
 //   - path/filepath: WalkDir
 //   - io/fs: DirEntry, Info()
 package scan
+
+import (
+	"fmt"
+)
+
+func Walk(dir string) error {
+	fmt.Println("scan hat bekommen:", dir)
+	return nil
+}

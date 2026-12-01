@@ -12,6 +12,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+
+	"github.com/WeshKenny/dupfinder/internal/scan"
 )
 
 // version wird beim Bauen eingesetzt, z.B.:
@@ -41,7 +43,11 @@ func main() {
 	fmt.Println("Durchsuche:", dir)
 
 	// TODO (du): Hier kommen später die drei Schritte hin:
-	//   1. scan    – Dateien im Ordner finden und nach Grösse gruppieren
+	if err := scan.Walk(dir); err != nil {
+		fmt.Fprintln(os.Stderr, "Fehler:", err)
+		os.Exit(1)
+	}
+
 	//   2. hasher  – gleich grosse Dateien hashen
 	//   3. report  – Duplikate ausgeben
 }
