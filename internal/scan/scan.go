@@ -12,9 +12,19 @@ package scan
 
 import (
 	"fmt"
+	"io/fs"
+	"path/filepath"
 )
 
 func Walk(dir string) error {
-	fmt.Println("scan hat bekommen:", dir)
-	return nil
+	// WalkDir geht durch dir und alle Unterordner.
+	// Für JEDEN Eintrag ruft es die Funktion unten auf.
+	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			fmt.Println(err)
+			return nil
+		}
+		fmt.Println(path) // nur den Pfad ausgeben
+		return nil        // "alles gut, weiter zum nächsten Eintrag"
+	})
 }
