@@ -21,10 +21,18 @@ func Walk(dir string) error {
 	// Für JEDEN Eintrag ruft es die Funktion unten auf.
 	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			fmt.Println(err)
-			return nil
+			return err
 		}
-		fmt.Println(path) // nur den Pfad ausgeben
-		return nil        // "alles gut, weiter zum nächsten Eintrag"
+
+		// Ist das Element (d) ein Ordner, dann:
+		if d.IsDir() {
+			fmt.Println("= Ordner =")
+			// Ist das Element (d) kein ordner, dann:
+		} else {
+			fmt.Println("= File =")
+		}
+		fmt.Println(path) // Den Pfad zum Element ausgeben
+
+		return nil // "alles gut, weiter zum nächsten Eintrag"
 	})
 }
