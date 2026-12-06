@@ -16,23 +16,38 @@ import (
 	"path/filepath"
 )
 
+var filesize = make(map[int64][]string)
+
 func Walk(dir string) error {
 	// WalkDir geht durch dir und alle Unterordner.
 	// Für JEDEN Eintrag ruft es die Funktion unten auf.
-	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 
-		// Ist das Element (d) ein Ordner, dann:
+		// Ist das Element (d) ein Ordner dann überspringen:
 		if d.IsDir() {
-			fmt.Println("= Ordner =")
-			// Ist das Element (d) kein ordner, dann:
-		} else {
-			fmt.Println("= File =")
+			return nil
 		}
-		fmt.Println(path) // Den Pfad zum Element ausgeben
+
+		// Abfangen von den Werten die d.Info zurück gibt.
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+
+		filesize[info.Size()] = append(filesize[info.Size()], path)
 
 		return nil // "alles gut, weiter zum nächsten Eintrag"
 	})
+	if err != nil {
+		return err
+	}
+	for size, paths := range filesize {
+		if len(paths) > 1 {
+			fmt.Println(size, paths)
+		}
+	}
+	return nil
 }
