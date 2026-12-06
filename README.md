@@ -2,7 +2,7 @@
 
 Ein Kommandozeilen-Programm in Go, das doppelte Dateien in einem Ordner findet.
 
-> 🚧 In Arbeit – noch nicht benutzbar.
+> In Arbeit – noch nicht benutzbar.
 
 ## Wie es funktioniert
 

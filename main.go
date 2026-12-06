@@ -42,12 +42,19 @@ func main() {
 
 	fmt.Println("Durchsuche:", dir)
 
-	// TODO (du): Hier kommen später die drei Schritte hin:
-	if err := scan.Walk(dir); err != nil {
+	// 1. scan – Dateien im Ordner finden und nach Grösse gruppieren
+	groups, err := scan.Walk(dir)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "Fehler:", err)
 		os.Exit(1)
 	}
 
+	// Vorübergehend: Gruppen ausgeben (später Aufgabe von report)
+	for size, paths := range groups {
+		fmt.Println(size, paths)
+	}
+
+	// TODO (du):
 	//   2. hasher  – gleich grosse Dateien hashen
 	//   3. report  – Duplikate ausgeben
 }
