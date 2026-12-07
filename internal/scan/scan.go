@@ -11,10 +11,8 @@ import (
 func Walk(dir string) (map[int64][]string, error) {
 	// Map erstellen, die die Grösse speichert und alle Files die gleich gross sind.
 	// Steht IN Walk, damit jeder Aufruf eine frische, leere Map bekommt.
-	// make() braucht es, sonst kann man nichts hineinschreiben.
 	var filesize = make(map[int64][]string)
 
-	// Phase 1: alles sammeln.
 	// WalkDir geht durch dir und alle Unterordner.
 	// Für JEDEN Eintrag ruft es die Funktion unten auf.
 	// Das Ergebnis kommt in err, damit danach noch Phase 2 Platz hat.
@@ -49,7 +47,6 @@ func Walk(dir string) (map[int64][]string, error) {
 		return nil, err
 	}
 
-	// Phase 2: filtern. Erst jetzt ist klar, welche Grössen mehrfach vorkommen.
 	// Nur Gruppen mit mehr als einer Datei kommen in dupes.
 	var dupes = make(map[int64][]string)
 	for size, paths := range filesize { // size = Schlüssel, paths = Liste

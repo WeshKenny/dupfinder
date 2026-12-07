@@ -20,12 +20,48 @@ func TestWalk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	//check if there is only 1 group (file a.txt and b.txt)
 	if len(groups) != 1 {
 		t.Errorf("expected 1 group, got %d", len(groups))
 	}
 
+	// check if there is 2 files in group 5 (bytes)
 	if len(groups[5]) != 2 {
-		t.Errorf("expected 2 Keys, got %v", len(groups[5]))
+		t.Errorf("expected 2 files, got %v", len(groups[5]))
+	}
+}
+
+// Checking if a file is getting scanned correctly in subfolder
+func TestWalkSubFolder(t *testing.T) {
+
+	//build path for the subfolder
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "sub")
+
+	//create the subfolder
+	err := os.Mkdir(sub, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// create file in temp folder an one in sub folder
+	writeFile(t, dir, "a.txt", "test")
+	writeFile(t, sub, "b.txt", "test")
+
+	groups, err := Walk(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	//check if there is only 1 group (file a.txt and b.txt)
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+
+	// check if there is 2 files in group 5 (bytes)
+	if len(groups[4]) != 2 {
+		t.Errorf("expected 2 files, got %v", len(groups[4]))
 	}
 }
 
