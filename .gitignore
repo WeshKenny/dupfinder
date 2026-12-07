@@ -17,3 +17,6 @@ Thumbs.db
 
 # Geheimnisse – gehören nie ins Repo
 .env
+
+# Notizen fuer Claude – nur lokal
+CLAUDE.md
