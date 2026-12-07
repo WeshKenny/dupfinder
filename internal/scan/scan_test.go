@@ -6,7 +6,9 @@ import (
 	"testing"
 )
 
+// TEST 1: Testing the walk func from scan.go
 func TestWalk(t *testing.T) {
+
 	// create temp dir (gets deleted after the test)
 	dir := t.TempDir()
 
@@ -32,7 +34,7 @@ func TestWalk(t *testing.T) {
 	}
 }
 
-// Checking if a file is getting scanned correctly in subfolder
+// TEST 2: Checking if a file is getting scanned correctly in subfolder
 func TestWalkSubFolder(t *testing.T) {
 
 	//build path for the subfolder
