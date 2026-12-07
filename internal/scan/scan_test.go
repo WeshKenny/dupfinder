@@ -1,7 +1,6 @@
 package scan
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -21,7 +20,13 @@ func TestWalk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fmt.Println(groups) // TODO: check the result instead of printing it
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+
+	if len(groups[5]) != 2 {
+		t.Errorf("expected 2 Keys, got %v", len(groups[5]))
+	}
 }
 
 // writeFile creates a file in dir with the given content.
