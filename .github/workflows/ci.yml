@@ -26,7 +26,7 @@ jobs:
 
       # 4. run all tests (all *_test.go files)
       - name: Test
-        run: go test ./...
+        run: go test ./... -v
 
       # 5. check that the program compiles
       - name: Build
