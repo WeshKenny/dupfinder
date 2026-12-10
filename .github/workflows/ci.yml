@@ -1,0 +1,33 @@
+# CI = GitHub checks the code automatically.
+# Runs on every push to main and on every pull request to main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. get the code from the repo
+      - uses: actions/checkout@v5
+
+      # 2. install Go (version comes from go.mod)
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      # 3. check code for common mistakes
+      - name: Vet
+        run: go vet ./...
+
+      # 4. run all tests (all *_test.go files)
+      - name: Test
+        run: go test ./...
+
+      # 5. check that the program compiles
+      - name: Build
+        run: go build ./...
