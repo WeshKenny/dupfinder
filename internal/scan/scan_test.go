@@ -67,6 +67,43 @@ func TestWalkSubFolder(t *testing.T) {
 	}
 }
 
+// Check it files are different size
+func TestWalkDiffSize(t *testing.T) {
+
+	// create temp dir (gets deleted after the test)
+	dir := t.TempDir()
+
+	// a.txt and b.txt have diffrent sizes
+	writeFile(t, dir, "a.txt", "bye")
+	writeFile(t, dir, "b.txt", "hello")
+
+	groups, err := Walk(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// if output is bigger then 0 print Error
+	if len(groups) > 0 {
+		t.Errorf("expected 0 groups, got %d", len(groups))
+	}
+}
+
+func TestWalkNoDirFound(t *testing.T) {
+
+	// create temp dir
+	dir := t.TempDir()
+
+	// missing points to tempdir/does-not-exist
+	missing := filepath.Join(dir, "does-not-exist")
+
+	// let scan.go scan throu tempdir/does-not-exist
+	_, err := Walk(missing)
+	if err == nil {
+		t.Fatal("expected an error, got nil")
+	}
+
+}
+
 // writeFile creates a file in dir with the given content.
 // t is passed in so we can call t.Fatal on errors.
 func writeFile(t *testing.T, dir string, name string, content string) {
