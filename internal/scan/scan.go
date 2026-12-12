@@ -1,4 +1,4 @@
-// Package scan durchläuft einen Ordner und gruppiert die Dateien nach Grösse.
+// Package scan walks through a folder and groups the files by size.
 package scan
 
 import (
@@ -6,53 +6,46 @@ import (
 	"path/filepath"
 )
 
-// Walk gibt zwei Dinge zurück: die Map mit den Gruppen und einen Fehler.
-// Gross geschrieben, damit main.go die Funktion aufrufen kann.
+// Walk returns all files in dir grouped by size (only groups with 2+ files).
 func Walk(dir string) (map[int64][]string, error) {
-	// Map erstellen, die die Grösse speichert und alle Files die gleich gross sind.
-	// Steht IN Walk, damit jeder Aufruf eine frische, leere Map bekommt.
+	// size -> list of paths (inside Walk, so each call starts empty)
 	var filesize = make(map[int64][]string)
 
-	// WalkDir geht durch dir und alle Unterordner.
-	// Für JEDEN Eintrag ruft es die Funktion unten auf.
-	// Das Ergebnis kommt in err, damit danach noch Phase 2 Platz hat.
+	// step 1: go through dir and all subfolders, collect files by size
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		// Eintrag konnte nicht gelesen werden: Fehler an Walk weitergeben.
+		// entry could not be read: pass the error up to Walk
 		if err != nil {
 			return err
 		}
 
-		// Ist das Element (d) ein Ordner dann überspringen:
-		// (return nil = weiter zum nächsten Eintrag, WalkDir geht trotzdem hinein)
+		// skip folders (WalkDir still goes into them)
 		if d.IsDir() {
 			return nil
 		}
 
-		// Abfangen von den Werten die d.Info zurück gibt.
-		// Info() braucht nichts (leere Klammer), gibt aber zwei Werte zurück.
+		// get file info (Info() takes nothing, but returns two values)
 		info, err := d.Info()
 		if err != nil {
 			return err
 		}
 
-		// Pfad an die Liste für diese Grösse anhängen.
-		// Gibt es die Grösse noch nicht, ist die Liste einfach leer.
-		// Size() mit Klammern = ausführen, sonst wäre es nur die Funktion.
+		// add path to the list for this size
+		// if the size is new, the list is just empty
 		filesize[info.Size()] = append(filesize[info.Size()], path)
 
-		return nil // "alles gut, weiter zum nächsten Eintrag"
+		return nil // all good, go to the next entry
 	})
-	// Fehler aus WalkDir: keine Map (nil), nur den Fehler an main.go geben.
+	// error from WalkDir: no map (nil), only pass the error to main.go
 	if err != nil {
 		return nil, err
 	}
 
-	// Nur Gruppen mit mehr als einer Datei kommen in dupes.
+	// step 2: only keep groups with more than one file
 	var dupes = make(map[int64][]string)
-	for size, paths := range filesize { // size = Schlüssel, paths = Liste
-		if len(paths) > 1 { // len = Anzahl Elemente in der Liste
-			dupes[size] = paths // ganze Liste unter dieser Grösse ablegen
+	for size, paths := range filesize { // size = key, paths = list
+		if len(paths) > 1 { // len = number of items in the list
+			dupes[size] = paths // put the whole list under this size
 		}
 	}
-	return dupes, nil // alles gut: Map zurück, kein Fehler
+	return dupes, nil // all good: return map, no error
 }
