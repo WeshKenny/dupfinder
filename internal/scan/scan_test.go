@@ -101,7 +101,6 @@ func TestWalkNoDirFound(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error, got nil")
 	}
-
 }
 
 // writeFile creates a file in dir with the given content.
