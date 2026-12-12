@@ -34,6 +34,5 @@ dupfinder/
 ├── go.mod                   # "Ausweis" des Projekts: Name + Go-Version
 ├── .gitignore               # was nicht ins Repo soll (z.B. die fertige .exe)
 ├── README.md                # Was ist das, wie benutze ich es
-├── CHANGELOG.md             # Was ist in welcher Version neu
-└── CLAUDE.md                # Projektkontext für Claude
+└── CHANGELOG.md             # Was ist in welcher Version neu
 ```
