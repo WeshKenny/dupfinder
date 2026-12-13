@@ -72,6 +72,47 @@ func TestHasherNoFile(t *testing.T) {
 	}
 }
 
+// Test func to check if HashGroup only keeps files with the same content
+func TestHashGroup(t *testing.T) {
+
+	// create temp dir
+	dir := t.TempDir()
+
+	// all 3 files have the same size (5 bytes), but c.txt has other content
+	writeFile(t, dir, "a.txt", "hello")
+	writeFile(t, dir, "b.txt", "hello")
+	writeFile(t, dir, "c.txt", "world")
+
+	// build paths (just text)
+	pathA := filepath.Join(dir, "a.txt")
+	pathB := filepath.Join(dir, "b.txt")
+	pathC := filepath.Join(dir, "c.txt")
+
+	// build groups by hand, like scan.Walk would return it (size -> paths)
+	groups := map[int64][]string{
+		5: {pathA, pathB, pathC},
+	}
+
+	// hash all files and group them by hash
+	dupes, err := HashGroup(groups)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// only a.txt and b.txt are the same, so there should be 1 group
+	if len(dupes) != 1 {
+		t.Fatalf("expected 1 group, got %d", len(dupes))
+	}
+
+	// the group is stored under the hash of "hello"
+	helloHash := "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+
+	// this group should have 2 files (a.txt and b.txt, not c.txt)
+	if len(dupes[helloHash]) != 2 {
+		t.Errorf("expected 2 files, got %d", len(dupes[helloHash]))
+	}
+}
+
 // writeFile creates a file in dir with the given content.
 func writeFile(t *testing.T, dir string, name string, content string) {
 	t.Helper() // errors point to the calling test, not here

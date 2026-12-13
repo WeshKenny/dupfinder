@@ -7,6 +7,41 @@ import (
 	"os"
 )
 
+func HashGroup(groups map[int64][]string) (map[string][]string, error) {
+
+	// create new map that stores the hash with list of files
+	hashgroup := make(map[string][]string)
+
+	// iterate over map
+	for _, paths := range groups {
+
+		// for eacht key-value in map iterate over files in paths
+		for _, path := range paths {
+
+			// send each file to HashFile which returns hash as string
+			hash, err := HashFile(path)
+			if err != nil {
+				return nil, err
+			}
+
+			// add hash and files to new created map
+			hashgroup[hash] = append(hashgroup[hash], path)
+		}
+	}
+
+	// check if there are more files with same hash and only keep them
+	dupes := make(map[string][]string)
+	for hash, paths := range hashgroup {
+		if len(paths) > 1 {
+			dupes[hash] = paths
+		}
+	}
+
+	// return the map that contains files with same hash
+	return dupes, nil
+}
+
+// get the hash of the given File
 func HashFile(path string) (string, error) {
 
 	// open file that got passed in the func
@@ -30,5 +65,4 @@ func HashFile(path string) (string, error) {
 	// convert the output from hash.Sum (bytes) to hexadecimal string
 	filehash := hex.EncodeToString(hash.Sum(nil))
 	return filehash, nil
-
 }
