@@ -1,11 +1,3 @@
-// dupfinder findet doppelte Dateien in einem Ordner.
-//
-// main.go ist der "Chef": Hier wird nur zusammengebaut, nicht gerechnet.
-// Die eigentliche Arbeit passiert in den Paketen unter internal/:
-//
-//	scan    → Welche Dateien sind gleich gross?
-//	hasher  → Welche davon sind wirklich gleich (gleicher Fingerabdruck)?
-//	report  → Ergebnis schön ausgeben
 package main
 
 import (
@@ -18,15 +10,10 @@ import (
 	"github.com/WeshKenny/dupfinder/internal/scan"
 )
 
-// version wird beim Bauen eingesetzt, z.B.:
-//
-//	go build -ldflags "-X main.version=v0.1.0"
-//
-// Ohne diese Option steht hier "dev".
 var version = "dev"
 
 func main() {
-	// flag liest Optionen von der Kommandozeile, z.B. "dupfinder --version".
+	// read options from the command line, e.g. "dupfinder --version"
 	showVersion := flag.Bool("version", false, "Version anzeigen")
 	flag.Parse()
 
@@ -35,7 +22,7 @@ func main() {
 		return
 	}
 
-	// flag.Args() sind die Werte ohne "--", also der Ordner: "dupfinder E:\Downloads"
+	// flag.Args() are the values without "--", here the folder: "dupfinder E:\Downloads"
 	if flag.NArg() != 1 {
 		fmt.Fprintln(os.Stderr, "Benutzung: dupfinder <ordner>")
 		os.Exit(2)
@@ -44,7 +31,7 @@ func main() {
 
 	fmt.Println("Durchsuche:", dir)
 
-	// 1. scan – Dateien im Ordner finden und nach Grösse gruppieren
+	// 1. scan – find all files in the folder and group them by size
 	groups, err := scan.Walk(dir)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "Fehler:", err)
