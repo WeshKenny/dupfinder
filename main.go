@@ -14,6 +14,7 @@ import (
 	"os"
 
 	"github.com/WeshKenny/dupfinder/internal/hasher"
+	"github.com/WeshKenny/dupfinder/internal/report"
 	"github.com/WeshKenny/dupfinder/internal/scan"
 )
 
@@ -56,9 +57,6 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Fehler:", err)
 		os.Exit(1)
 	}
-	for hash, files := range hashgroups {
-		fmt.Println(hash, files)
-	}
-
-	//   3. report  – Duplikate ausgeben
+	// 3. report – print the duplicates
+	report.SumOutput(hashgroups)
 }
