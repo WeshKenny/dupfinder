@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/WeshKenny/dupfinder/internal/hasher"
 	"github.com/WeshKenny/dupfinder/internal/scan"
 )
 
@@ -49,12 +50,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Vorübergehend: Gruppen ausgeben (später Aufgabe von report)
-	for size, paths := range groups {
-		fmt.Println(size, paths)
+	// 2. send all the files with same size to the hasher and check the hash of the files
+	hashgroups, err := hasher.HashGroups(groups)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Fehler:", err)
+		os.Exit(1)
+	}
+	for hash, files := range hashgroups {
+		fmt.Println(hash, files)
 	}
 
-	// TODO (du):
-	//   2. hasher  – gleich grosse Dateien hashen
 	//   3. report  – Duplikate ausgeben
 }
