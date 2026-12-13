@@ -8,22 +8,22 @@ Only uses the Go standard library. Works on Windows, Linux and macOS. No admin r
 
 ```
 > dupfinder E:\Downloads
-Durchsuche: E:\Downloads
+Scanning: E:\Downloads
 
-3 Kopien (je 2.1 GB):
+3 copies (2.1 GB each):
   E:\Downloads\debian-12.iso
   E:\Downloads\debian-12 (1).iso
-  E:\Downloads\alt\debian-12.iso
+  E:\Downloads\old\debian-12.iso
 
-2 Kopien (je 1.2 MB):
+2 copies (1.2 MB each):
   E:\Downloads\invoice.pdf
   E:\Downloads\invoice (1).pdf
 
-Gefunden: 2 Gruppen, 3 Dateien zu viel
-Verschwendet: 4.2 GB
+Found: 2 groups, 3 extra files
+Wasted: 4.2 GB
 ```
 
-> The output is in German for now.
+If nothing is found, it prints `No duplicates found.`
 
 dupfinder only **shows** duplicates. It does not delete or move anything.
 
