@@ -94,7 +94,7 @@ func TestHashGroup(t *testing.T) {
 	}
 
 	// hash all files and group them by hash
-	dupes, err := HashGroup(groups)
+	dupes, err := HashGroups(groups)
 	if err != nil {
 		t.Fatal(err)
 	}

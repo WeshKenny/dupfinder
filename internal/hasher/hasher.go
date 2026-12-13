@@ -7,7 +7,7 @@ import (
 	"os"
 )
 
-func HashGroup(groups map[int64][]string) (map[string][]string, error) {
+func HashGroups(groups map[int64][]string) (map[string][]string, error) {
 
 	// create new map that stores the hash with list of files
 	hashgroup := make(map[string][]string)
