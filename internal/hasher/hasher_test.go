@@ -107,9 +107,17 @@ func TestHashGroup(t *testing.T) {
 	// the group is stored under the hash of "hello"
 	helloHash := "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
 
+	// get the group (a Group struct) for this hash
+	group := dupes[helloHash]
+
 	// this group should have 2 files (a.txt and b.txt, not c.txt)
-	if len(dupes[helloHash]) != 2 {
-		t.Errorf("expected 2 files, got %d", len(dupes[helloHash]))
+	if len(group.Paths) != 2 {
+		t.Errorf("expected 2 files, got %d", len(group.Paths))
+	}
+
+	// "hello" is 5 bytes, so the size should be 5
+	if group.Size != 5 {
+		t.Errorf("expected size 5, got %d", group.Size)
 	}
 }
 

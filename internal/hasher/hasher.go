@@ -7,13 +7,21 @@ import (
 	"os"
 )
 
-func HashGroups(groups map[int64][]string) (map[string][]string, error) {
+type Group struct {
+	Size  int64
+	Paths []string
+}
+
+func HashGroups(groups map[int64][]string) (map[string]Group, error) {
 
 	// create new map that stores the hash with list of files
 	hashgroup := make(map[string][]string)
 
+	// create new map that stores the size of a file
+	hashsize := make(map[string]int64)
+
 	// iterate over map
-	for _, paths := range groups {
+	for size, paths := range groups {
 
 		// for eacht key-value in map iterate over files in paths
 		for _, path := range paths {
@@ -26,14 +34,17 @@ func HashGroups(groups map[int64][]string) (map[string][]string, error) {
 
 			// add hash and files to new created map
 			hashgroup[hash] = append(hashgroup[hash], path)
+
+			// add size of file to hash
+			hashsize[hash] = size
 		}
 	}
 
 	// check if there are more files with same hash and only keep them
-	dupes := make(map[string][]string)
+	dupes := make(map[string]Group)
 	for hash, paths := range hashgroup {
 		if len(paths) > 1 {
-			dupes[hash] = paths
+			dupes[hash] = Group{Size: hashsize[hash], Paths: paths}
 		}
 	}
 
