@@ -12,7 +12,7 @@ import (
 func SumOutput(groups map[string]hasher.Group) {
 	// nothing found: say it and stop here
 	if len(groups) == 0 {
-		fmt.Println("Keine Duplikate gefunden.")
+		fmt.Println("No duplicates found.")
 		return
 	}
 
@@ -21,8 +21,8 @@ func SumOutput(groups map[string]hasher.Group) {
 	var wasted int64
 
 	for _, group := range groups {
-		// header of the group, e.g. "3 Kopien (je 2.1 GB):"
-		fmt.Printf("\n%d Kopien (je %s):\n", len(group.Paths), formatSize(group.Size))
+		// header of the group, e.g. "3 copies (2.1 GB each):"
+		fmt.Printf("\n%d copies (%s each):\n", len(group.Paths), formatSize(group.Size))
 
 		// every file on its own line, indented
 		for _, path := range group.Paths {
@@ -36,8 +36,8 @@ func SumOutput(groups map[string]hasher.Group) {
 	}
 
 	// summary at the end
-	fmt.Printf("\nGefunden: %d Gruppen, %d Dateien zu viel\n", len(groups), extra)
-	fmt.Printf("Verschwendet: %s\n", formatSize(wasted))
+	fmt.Printf("\nFound: %d groups, %d extra files\n", len(groups), extra)
+	fmt.Printf("Wasted: %s\n", formatSize(wasted))
 }
 
 // formatSize turns bytes into a readable text, e.g. 2254857830 -> "2.1 GB"

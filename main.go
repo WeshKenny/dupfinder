@@ -14,7 +14,7 @@ var version = "dev"
 
 func main() {
 	// read options from the command line, e.g. "dupfinder --version"
-	showVersion := flag.Bool("version", false, "Version anzeigen")
+	showVersion := flag.Bool("version", false, "show version")
 	flag.Parse()
 
 	if *showVersion {
@@ -24,24 +24,24 @@ func main() {
 
 	// flag.Args() are the values without "--", here the folder: "dupfinder E:\Downloads"
 	if flag.NArg() != 1 {
-		fmt.Fprintln(os.Stderr, "Benutzung: dupfinder <ordner>")
+		fmt.Fprintln(os.Stderr, "usage: dupfinder <folder>")
 		os.Exit(2)
 	}
 	dir := flag.Arg(0)
 
-	fmt.Println("Durchsuche:", dir)
+	fmt.Println("Scanning:", dir)
 
 	// 1. scan – find all files in the folder and group them by size
 	groups, err := scan.Walk(dir)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Fehler:", err)
+		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 
 	// 2. send all the files with same size to the hasher and check the hash of the files
 	hashgroups, err := hasher.HashGroups(groups)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Fehler:", err)
+		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
 	// 3. report – print the duplicates
