@@ -5,11 +5,14 @@ import (
 	"encoding/hex"
 	"io"
 	"os"
+
+	"github.com/WeshKenny/dupfinder/internal/cleanup"
 )
 
 type Group struct {
 	Size  int64
 	Paths []string
+	Keep  string
 }
 
 func HashGroups(groups map[int64][]string) (map[string]Group, error) {
@@ -44,7 +47,11 @@ func HashGroups(groups map[int64][]string) (map[string]Group, error) {
 	dupes := make(map[string]Group)
 	for hash, paths := range hashgroup {
 		if len(paths) > 1 {
-			dupes[hash] = Group{Size: hashsize[hash], Paths: paths}
+			keep, err := cleanup.OldestFile(paths)
+			if err != nil {
+				return nil, err
+			}
+			dupes[hash] = Group{Size: hashsize[hash], Paths: paths, Keep: keep}
 		}
 	}
 
