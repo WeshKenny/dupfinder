@@ -48,9 +48,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 3. cleanup – mark the copy to keep in each group (depends on --keep)
-	// *keepFile: the * reads the value from the flag (it is a pointer)
-	if *keepFile == "oldest" {
+	switch *keepFile {
+	case "oldest":
 		for hash, group := range hashgroups {
 			// a struct in a map can't be changed directly:
 			// take it out (group), fill in Keep, put the whole group back
@@ -62,6 +61,23 @@ func main() {
 			group.Keep = keep
 			hashgroups[hash] = group
 		}
+
+	case "newest":
+		for hash, group := range hashgroups {
+			// a struct in a map can't be changed directly:
+			// take it out (group), fill in Keep, put the whole group back
+			keep, err := cleanup.NewestFile(group.Paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "error:", err)
+				os.Exit(1)
+			}
+			group.Keep = keep
+			hashgroups[hash] = group
+		}
+
+	default:
+		fmt.Fprintln(os.Stderr, "unknown value for --keep:", *keepFile, "(use oldest or newest)")
+		os.Exit(1)
 	}
 
 	// 4. report – print the duplicates, [keep] marks the copy to keep
