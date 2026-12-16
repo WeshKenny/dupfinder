@@ -28,6 +28,27 @@ func TestOldestFile(t *testing.T) {
 	}
 }
 
+func TestNewestFile(t *testing.T) {
+	dir := t.TempDir()
+
+	// a = 2026 (newest), b = 2020, c = 2024
+	pathA := writeFile(t, dir, "a.txt", "hello", 2026)
+	pathB := writeFile(t, dir, "b.txt", "hello", 2020)
+	pathC := writeFile(t, dir, "c.txt", "hello", 2024)
+
+	// create list of the files
+	files := []string{pathA, pathB, pathC}
+
+	// call NewestFile to find the newest file
+	keepfile, err := NewestFile(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if keepfile != pathA {
+		t.Fatalf("expected file a.txt, but got %v", keepfile)
+	}
+}
+
 // writeFile creates a file and sets its date to the given year.
 func writeFile(t *testing.T, dir, name, content string, year int) string {
 	t.Helper()
