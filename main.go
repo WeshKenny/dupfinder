@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/WeshKenny/dupfinder/internal/cleanup"
 	"github.com/WeshKenny/dupfinder/internal/hasher"
 	"github.com/WeshKenny/dupfinder/internal/report"
 	"github.com/WeshKenny/dupfinder/internal/scan"
@@ -15,6 +16,7 @@ var version = "dev"
 func main() {
 	// read options from the command line, e.g. "dupfinder --version"
 	showVersion := flag.Bool("version", false, "show version")
+	keepFile := flag.String("keep", "oldest", "which copy to keep: oldest")
 	flag.Parse()
 
 	if *showVersion {
@@ -44,6 +46,20 @@ func main() {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
+
+	if *keepFile == "oldest" {
+		// mark the oldest file in each group as the one to keep
+		for hash, group := range hashgroups {
+			keep, err := cleanup.OldestFile(group.Paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "error:", err)
+				os.Exit(1)
+			}
+			group.Keep = keep
+			hashgroups[hash] = group
+		}
+	}
+
 	// 3. report – print the duplicates
 	report.SumOutput(hashgroups)
 }
