@@ -32,6 +32,12 @@ func main() {
 	}
 	dir := flag.Arg(0)
 
+	// a project folder (git, node_modules) is never scanned: its files are needed
+	if scan.IsProject(dir) {
+		fmt.Fprintln(os.Stderr, dir, "is a project folder (git or node_modules), nothing to scan.")
+		os.Exit(2)
+	}
+
 	fmt.Println("Scanning:", dir)
 
 	// 1. scan – find all files in the folder and group them by size

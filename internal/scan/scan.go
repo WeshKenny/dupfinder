@@ -3,10 +3,12 @@ package scan
 
 import (
 	"io/fs"
+	"os"
 	"path/filepath"
 )
 
 // Walk returns all files in dir grouped by size (only groups with 2+ files).
+// Empty files and project folders (see IsProject) are skipped.
 func Walk(dir string) (map[int64][]string, error) {
 	// size -> list of paths (inside Walk, so each call starts empty)
 	var filesize = make(map[int64][]string)
@@ -18,8 +20,12 @@ func Walk(dir string) (map[int64][]string, error) {
 			return err
 		}
 
-		// skip folders (WalkDir still goes into them)
 		if d.IsDir() {
+			// project folder: skip it with everything inside
+			if IsProject(path) {
+				return filepath.SkipDir
+			}
+			// normal folder: WalkDir goes into it
 			return nil
 		}
 
@@ -27,6 +33,11 @@ func Walk(dir string) (map[int64][]string, error) {
 		info, err := d.Info()
 		if err != nil {
 			return err
+		}
+
+		// skip empty files: all empty files look the same, but are no real duplicates
+		if info.Size() == 0 {
+			return nil
 		}
 
 		// add path to the list for this size
@@ -48,4 +59,18 @@ func Walk(dir string) (map[int64][]string, error) {
 		}
 	}
 	return dupes, nil // all good: return map, no error
+}
+
+// IsProject reports whether dir is a project folder.
+// Files in there are needed, even if they are duplicates.
+func IsProject(dir string) bool {
+	// node_modules: can be seen by the name
+	if filepath.Base(dir) == "node_modules" {
+		return true
+	}
+
+	// git project: has a ".git" inside
+	// filepath.Join only builds the path, os.Stat checks if it really exists
+	_, err := os.Stat(filepath.Join(dir, ".git"))
+	return err == nil // no error = found
 }

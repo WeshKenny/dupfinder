@@ -103,6 +103,88 @@ func TestWalkNoDirFound(t *testing.T) {
 	}
 }
 
+// Empty files are skipped, so two empty files are no group
+func TestWalkSkipEmpty(t *testing.T) {
+	dir := t.TempDir()
+
+	writeFile(t, dir, "a.txt", "")
+	writeFile(t, dir, "b.txt", "")
+
+	groups, err := Walk(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(groups) != 0 {
+		t.Errorf("expected 0 groups, got %d", len(groups))
+	}
+}
+
+// A subfolder with ".git" inside is a project and gets skipped
+func TestWalkSkipGitProject(t *testing.T) {
+	dir := t.TempDir()
+	project := filepath.Join(dir, "project")
+
+	// create project/.git (MkdirAll also creates "project")
+	err := os.MkdirAll(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// same content, but inside the project
+	writeFile(t, project, "a.txt", "hello")
+	writeFile(t, project, "b.txt", "hello")
+
+	groups, err := Walk(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(groups) != 0 {
+		t.Errorf("expected 0 groups, got %d", len(groups))
+	}
+}
+
+// A subfolder called "node_modules" gets skipped
+func TestWalkSkipNodeModules(t *testing.T) {
+	dir := t.TempDir()
+	modules := filepath.Join(dir, "node_modules")
+
+	err := os.Mkdir(modules, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeFile(t, modules, "a.txt", "hello")
+	writeFile(t, modules, "b.txt", "hello")
+
+	groups, err := Walk(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(groups) != 0 {
+		t.Errorf("expected 0 groups, got %d", len(groups))
+	}
+}
+
+// IsProject finds a git project, but not a normal folder
+func TestIsProject(t *testing.T) {
+	normal := t.TempDir()
+	if IsProject(normal) {
+		t.Errorf("normal folder should not be a project")
+	}
+
+	project := t.TempDir()
+	err := os.Mkdir(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IsProject(project) {
+		t.Errorf("folder with .git should be a project")
+	}
+}
+
 // writeFile creates a file in dir with the given content.
 // t is passed in so we can call t.Fatal on errors.
 func writeFile(t *testing.T, dir string, name string, content string) {
