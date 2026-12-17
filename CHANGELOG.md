@@ -4,6 +4,21 @@ All notable changes per version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+dupfinder now shows which copy of a duplicate group you should keep.
+
+### Added
+
+- `[keep]` in the output marks the copy to keep in each group.
+- `--keep oldest|newest` flag: keep the oldest (default) or the newest copy, based on the last modified date.
+- New package `internal/cleanup` with `OldestFile` and `NewestFile`, with tests.
+- Unknown values for `--keep` stop the program with an error message.
+
+### Fixed
+
+- Summary uses singular for one: `1 group`, `1 extra file` (was `1 groups`, `1 extra files`).
+
 ## [0.1.0] - 2026-12-13
 
 First version: dupfinder finds duplicate files in a folder.

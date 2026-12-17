@@ -11,17 +11,19 @@ Only uses the Go standard library. Works on Windows, Linux and macOS. No admin r
 Scanning: E:\Downloads
 
 3 copies (2.1 GB each):
-  E:\Downloads\debian-12.iso
-  E:\Downloads\debian-12 (1).iso
-  E:\Downloads\old\debian-12.iso
+  [keep] E:\Downloads\old\debian-12.iso
+         E:\Downloads\debian-12.iso
+         E:\Downloads\debian-12 (1).iso
 
 2 copies (1.2 MB each):
-  E:\Downloads\invoice.pdf
-  E:\Downloads\invoice (1).pdf
+  [keep] E:\Downloads\invoice.pdf
+         E:\Downloads\invoice (1).pdf
 
 Found: 2 groups, 3 extra files
 Wasted: 4.2 GB
 ```
+
+`[keep]` marks the copy you should keep. By default this is the **oldest** file (by last modified date). With `--keep newest` it is the newest file.
 
 If nothing is found, it prints `No duplicates found.`
 
@@ -48,9 +50,19 @@ This puts `dupfinder` into your Go bin folder (`go env GOPATH` + `\bin`). If tha
 ## Usage
 
 ```
-dupfinder <folder>
+dupfinder <folder>                  # mark the oldest copy with [keep]
+dupfinder --keep newest <folder>    # mark the newest copy with [keep]
 dupfinder --version
 ```
+
+Options:
+
+| Option | Values | Default | What it does |
+|---|---|---|---|
+| `--keep` | `oldest`, `newest` | `oldest` | which copy in each group is marked with `[keep]` |
+| `--version` | – | – | show the version and exit |
+
+Options must come **before** the folder.
 
 Without installing:
 
@@ -64,7 +76,7 @@ Exit codes: `0` = ok, `1` = error (e.g. folder not found), `2` = wrong usage.
 
 Planned next steps (small steps, one feature per release):
 
-- Show which copy is the **oldest** (suggestion: keep this one).
+- ~~Show which copy to keep (oldest or newest).~~ Done in v0.2.0 (`--keep`).
 - `--dry-run`: show which files **would** be removed, without changing anything.
 - **Remove duplicates** with a safety net: ask for confirmation and move files to a trash folder instead of deleting them for good.
 - Options like `--min-size`, only certain file types, exclude folders.
@@ -88,14 +100,14 @@ Every push and pull request to `main` runs vet, tests and build on GitHub Action
 Build with a version number:
 
 ```
-go build -ldflags "-X main.version=v0.1.0"
+go build -ldflags "-X main.version=v0.2.0"
 ```
 
 ## Project structure
 
 ```
 dupfinder/
-├── main.go                  # entry point: reads options, calls scan -> hasher -> report
+├── main.go                  # entry point: reads options, calls scan -> hasher -> cleanup -> report
 ├── internal/
 │   ├── scan/
 │   │   ├── scan.go          # walk the folder, group files by size
@@ -103,6 +115,9 @@ dupfinder/
 │   ├── hasher/
 │   │   ├── hasher.go        # SHA-256 of files, group files by hash
 │   │   └── hasher_test.go
+│   ├── cleanup/
+│   │   ├── cleanup.go       # decide which copy to keep (oldest / newest)
+│   │   └── cleanup_test.go
 │   └── report/
 │       └── report.go        # print the result in a readable way
 ├── .github/workflows/
