@@ -39,9 +39,18 @@ func SumOutput(groups map[string]hasher.Group) {
 		extra += copies
 		wasted += group.Size * int64(copies)
 	}
+	groupWord := "groups"
+	if len(groups) == 1 {
+		groupWord = "group"
+	}
+
+	extraWord := "files"
+	if extra == 1 {
+		extraWord = "file"
+	}
 
 	// summary at the end
-	fmt.Printf("\nFound: %d groups, %d extra files\n", len(groups), extra)
+	fmt.Printf("\nFound: %d %s, %d extra %s\n", len(groups), groupWord, extra, extraWord)
 	fmt.Printf("Wasted: %s\n", formatSize(wasted))
 }
 
