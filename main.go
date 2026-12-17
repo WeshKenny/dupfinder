@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/WeshKenny/dupfinder/internal/cleanup"
 	"github.com/WeshKenny/dupfinder/internal/hasher"
 	"github.com/WeshKenny/dupfinder/internal/report"
 	"github.com/WeshKenny/dupfinder/internal/scan"
@@ -15,6 +16,8 @@ var version = "dev"
 func main() {
 	// read options from the command line, e.g. "dupfinder --version"
 	showVersion := flag.Bool("version", false, "show version")
+	// e.g. "dupfinder --keep newest <folder>", without --keep it is "oldest"
+	keepFile := flag.String("keep", "oldest", "which copy to keep: oldest")
 	flag.Parse()
 
 	if *showVersion {
@@ -38,12 +41,45 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 2. send all the files with same size to the hasher and check the hash of the files
+	// 2. hasher – hash the files with the same size, keep only real duplicates
 	hashgroups, err := hasher.HashGroups(groups)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
 	}
-	// 3. report – print the duplicates
+
+	switch *keepFile {
+	case "oldest":
+		for hash, group := range hashgroups {
+			// a struct in a map can't be changed directly:
+			// take it out (group), fill in Keep, put the whole group back
+			keep, err := cleanup.OldestFile(group.Paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "error:", err)
+				os.Exit(1)
+			}
+			group.Keep = keep
+			hashgroups[hash] = group
+		}
+
+	case "newest":
+		for hash, group := range hashgroups {
+			// a struct in a map can't be changed directly:
+			// take it out (group), fill in Keep, put the whole group back
+			keep, err := cleanup.NewestFile(group.Paths)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, "error:", err)
+				os.Exit(1)
+			}
+			group.Keep = keep
+			hashgroups[hash] = group
+		}
+
+	default:
+		fmt.Fprintln(os.Stderr, "unknown value for --keep:", *keepFile, "(use oldest or newest)")
+		os.Exit(1)
+	}
+
+	// 4. report – print the duplicates, [keep] marks the copy to keep
 	report.SumOutput(hashgroups)
 }

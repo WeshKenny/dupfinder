@@ -26,7 +26,12 @@ func SumOutput(groups map[string]hasher.Group) {
 
 		// every file on its own line, indented
 		for _, path := range group.Paths {
-			fmt.Println("  " + path)
+			// same width on both sides, so all paths line up
+			if path == group.Keep {
+				fmt.Println("  [keep] " + path)
+			} else {
+				fmt.Println("         " + path)
+			}
 		}
 
 		// keep one file, the rest is extra

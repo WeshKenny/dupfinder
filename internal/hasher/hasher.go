@@ -10,6 +10,7 @@ import (
 type Group struct {
 	Size  int64
 	Paths []string
+	Keep  string
 }
 
 func HashGroups(groups map[int64][]string) (map[string]Group, error) {
@@ -44,6 +45,7 @@ func HashGroups(groups map[int64][]string) (map[string]Group, error) {
 	dupes := make(map[string]Group)
 	for hash, paths := range hashgroup {
 		if len(paths) > 1 {
+			// Keep stays empty here, main.go fills it in later
 			dupes[hash] = Group{Size: hashsize[hash], Paths: paths}
 		}
 	}
