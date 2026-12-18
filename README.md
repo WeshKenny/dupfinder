@@ -35,6 +35,13 @@ dupfinder only **shows** duplicates. It does not delete or move anything.
 2. Only files with the same size are **hashed** (SHA-256 = fingerprint of the content).
 3. Files with the same hash have the same content: they are duplicates.
 
+### What is skipped
+
+- **Empty files** (0 bytes): they all look the same, but are no real duplicates.
+- **Project folders**: a folder with a `.git` inside, or a folder called `node_modules`. Files in there are needed by the project, even if they are duplicates. The whole folder is skipped, with everything inside.
+
+If the folder you start with is a project folder itself, dupfinder stops with a message. Use `--include-projects` to scan project folders anyway.
+
 ## Installation
 
 You need [Go](https://go.dev/dl/) (version from `go.mod`).
@@ -52,6 +59,7 @@ This puts `dupfinder` into your Go bin folder (`go env GOPATH` + `\bin`). If tha
 ```
 dupfinder <folder>                  # mark the oldest copy with [keep]
 dupfinder --keep newest <folder>    # mark the newest copy with [keep]
+dupfinder --include-projects <folder>   # also scan project folders (git, node_modules)
 dupfinder --version
 ```
 
@@ -60,7 +68,10 @@ Options:
 | Option | Values | Default | What it does |
 |---|---|---|---|
 | `--keep` | `oldest`, `newest` | `oldest` | which copy in each group is marked with `[keep]` |
+| `--include-projects` | – | off | also scan project folders (see "What is skipped") |
 | `--version` | – | – | show the version and exit |
+
+Tip: `--include-projects` on a big folder (e.g. all your repos) can take a long time, because many small files are hashed.
 
 Options must come **before** the folder.
 
@@ -70,13 +81,15 @@ Without installing:
 go run . <folder>
 ```
 
-Exit codes: `0` = ok, `1` = error (e.g. folder not found), `2` = wrong usage.
+Exit codes: `0` = ok, `1` = error (e.g. folder not found, folder is a project), `2` = wrong usage.
 
 ## Roadmap
 
 Planned next steps (small steps, one feature per release):
 
 - ~~Show which copy to keep (oldest or newest).~~ Done in v0.2.0 (`--keep`).
+- ~~Skip empty files and project folders.~~ Done in v0.3.0 (`--include-projects` to scan them anyway).
+- Always skip the `.git` folder itself, even with `--include-projects`.
 - `--dry-run`: show which files **would** be removed, without changing anything.
 - **Remove duplicates** with a safety net: ask for confirmation and move files to a trash folder instead of deleting them for good.
 - Options like `--min-size`, only certain file types, exclude folders.
@@ -100,7 +113,7 @@ Every push and pull request to `main` runs vet, tests and build on GitHub Action
 Build with a version number:
 
 ```
-go build -ldflags "-X main.version=v0.2.0"
+go build -ldflags "-X main.version=v0.3.0"
 ```
 
 ## Project structure

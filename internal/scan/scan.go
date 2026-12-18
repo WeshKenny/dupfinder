@@ -8,8 +8,8 @@ import (
 )
 
 // Walk returns all files in dir grouped by size (only groups with 2+ files).
-// Empty files and project folders (see IsProject) are skipped.
-func Walk(dir string) (map[int64][]string, error) {
+// Empty files and project folders (see IsProject) are skipped if flag --include-project isn't set
+func Walk(dir string, includeProjects bool) (map[int64][]string, error) {
 	// size -> list of paths (inside Walk, so each call starts empty)
 	var filesize = make(map[int64][]string)
 
@@ -22,7 +22,7 @@ func Walk(dir string) (map[int64][]string, error) {
 
 		if d.IsDir() {
 			// project folder: skip it with everything inside
-			if IsProject(path) {
+			if !includeProjects && IsProject(path) {
 				return filepath.SkipDir
 			}
 			// normal folder: WalkDir goes into it

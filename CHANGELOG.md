@@ -4,6 +4,22 @@ All notable changes per version.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+dupfinder now skips files and folders that are no real duplicates or should never be touched.
+
+### Added
+
+- Empty files (0 bytes) are skipped. They all look the same, but are no real duplicates.
+- Project folders are skipped with everything inside: folders with a `.git` inside and folders called `node_modules` (`scan.IsProject`).
+- If the start folder is a project folder, dupfinder stops with a message (exit code `1`).
+- `--include-projects` flag: scan project folders anyway.
+- Tests for skipping empty files, git projects, `node_modules` and for `--include-projects`.
+
+### Changed
+
+- `scan.Walk` takes a second value: `Walk(dir, includeProjects)`.
+
 ## [0.2.0] - 2026-12-17
 
 dupfinder now shows which copy of a duplicate group you should keep.

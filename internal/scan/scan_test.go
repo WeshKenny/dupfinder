@@ -18,7 +18,7 @@ func TestWalk(t *testing.T) {
 	writeFile(t, dir, "c.txt", "bye")
 
 	// open func Walk from scan.go
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestWalkSubFolder(t *testing.T) {
 	writeFile(t, dir, "a.txt", "test")
 	writeFile(t, sub, "b.txt", "test")
 
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestWalkDiffSize(t *testing.T) {
 	writeFile(t, dir, "a.txt", "bye")
 	writeFile(t, dir, "b.txt", "hello")
 
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestWalkNoDirFound(t *testing.T) {
 	missing := filepath.Join(dir, "does-not-exist")
 
 	// let scan.go scan throu tempdir/does-not-exist
-	_, err := Walk(missing)
+	_, err := Walk(missing, false)
 	if err == nil {
 		t.Fatal("expected an error, got nil")
 	}
@@ -110,7 +110,7 @@ func TestWalkSkipEmpty(t *testing.T) {
 	writeFile(t, dir, "a.txt", "")
 	writeFile(t, dir, "b.txt", "")
 
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,17 +131,56 @@ func TestWalkSkipGitProject(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// same content, but inside the project
+	// duplicates inside the project (5 bytes): should be skipped
 	writeFile(t, project, "a.txt", "hello")
 	writeFile(t, project, "b.txt", "hello")
 
-	groups, err := Walk(dir)
+	// duplicates outside the project (3 bytes): should still be found
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if len(groups) != 0 {
-		t.Errorf("expected 0 groups, got %d", len(groups))
+	// only the group outside the project
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+	if len(groups[3]) != 2 {
+		t.Errorf("expected 2 files outside the project, got %d", len(groups[3]))
+	}
+}
+
+// With includeProjects = true, the project is scanned too
+func TestWalkIncludeProjects(t *testing.T) {
+	dir := t.TempDir()
+	project := filepath.Join(dir, "project")
+
+	// create project/.git (MkdirAll also creates "project")
+	err := os.MkdirAll(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// same files as in TestWalkSkipGitProject
+	writeFile(t, project, "a.txt", "hello")
+	writeFile(t, project, "b.txt", "hello")
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// both groups: inside and outside the project
+	if len(groups) != 2 {
+		t.Errorf("expected 2 groups, got %d", len(groups))
+	}
+	if len(groups[5]) != 2 {
+		t.Errorf("expected 2 files inside the project, got %d", len(groups[5]))
 	}
 }
 
@@ -155,16 +194,25 @@ func TestWalkSkipNodeModules(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// duplicates inside node_modules (5 bytes): should be skipped
 	writeFile(t, modules, "a.txt", "hello")
 	writeFile(t, modules, "b.txt", "hello")
 
-	groups, err := Walk(dir)
+	// duplicates outside (3 bytes): should still be found
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if len(groups) != 0 {
-		t.Errorf("expected 0 groups, got %d", len(groups))
+	// only the group outside node_modules
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+	if len(groups[3]) != 2 {
+		t.Errorf("expected 2 files outside node_modules, got %d", len(groups[3]))
 	}
 }
 
