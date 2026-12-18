@@ -72,5 +72,5 @@ func IsProject(dir string) bool {
 	// git project: has a ".git" inside
 	// filepath.Join only builds the path, os.Stat checks if it really exists
 	_, err := os.Stat(filepath.Join(dir, ".git"))
-	return err == nil // no error = found
+	return err == nil
 }
