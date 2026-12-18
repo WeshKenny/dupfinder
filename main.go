@@ -18,6 +18,9 @@ func main() {
 	showVersion := flag.Bool("version", false, "show version")
 	// e.g. "dupfinder --keep newest <folder>", without --keep it is "oldest"
 	keepFile := flag.String("keep", "oldest", "which copy to keep: oldest")
+	// set --include-projects to check for duplicated files in projects aswell
+	includeProjects := flag.Bool("include-projects", false, "include project folders to scan for duplicated files")
+
 	flag.Parse()
 
 	if *showVersion {
@@ -32,10 +35,16 @@ func main() {
 	}
 	dir := flag.Arg(0)
 
+	// a project folder (git, node_modules) is never scanned: its files are needed
+	if !*includeProjects && scan.IsProject(dir) {
+		fmt.Fprintln(os.Stderr, dir, "is a project folder (git or node_modules), nothing to scan.")
+		os.Exit(1)
+	}
+
 	fmt.Println("Scanning:", dir)
 
 	// 1. scan – find all files in the folder and group them by size
-	groups, err := scan.Walk(dir)
+	groups, err := scan.Walk(dir, *includeProjects)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
