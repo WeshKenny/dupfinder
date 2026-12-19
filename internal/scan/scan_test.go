@@ -18,7 +18,7 @@ func TestWalk(t *testing.T) {
 	writeFile(t, dir, "c.txt", "bye")
 
 	// open func Walk from scan.go
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestWalkSubFolder(t *testing.T) {
 	writeFile(t, dir, "a.txt", "test")
 	writeFile(t, sub, "b.txt", "test")
 
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestWalkDiffSize(t *testing.T) {
 	writeFile(t, dir, "a.txt", "bye")
 	writeFile(t, dir, "b.txt", "hello")
 
-	groups, err := Walk(dir)
+	groups, err := Walk(dir, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,9 +97,139 @@ func TestWalkNoDirFound(t *testing.T) {
 	missing := filepath.Join(dir, "does-not-exist")
 
 	// let scan.go scan throu tempdir/does-not-exist
-	_, err := Walk(missing)
+	_, err := Walk(missing, false)
 	if err == nil {
 		t.Fatal("expected an error, got nil")
+	}
+}
+
+// Empty files are skipped, so two empty files are no group
+func TestWalkSkipEmpty(t *testing.T) {
+	dir := t.TempDir()
+
+	writeFile(t, dir, "a.txt", "")
+	writeFile(t, dir, "b.txt", "")
+
+	groups, err := Walk(dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(groups) != 0 {
+		t.Errorf("expected 0 groups, got %d", len(groups))
+	}
+}
+
+// A subfolder with ".git" inside is a project and gets skipped
+func TestWalkSkipGitProject(t *testing.T) {
+	dir := t.TempDir()
+	project := filepath.Join(dir, "project")
+
+	// create project/.git (MkdirAll also creates "project")
+	err := os.MkdirAll(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// duplicates inside the project (5 bytes): should be skipped
+	writeFile(t, project, "a.txt", "hello")
+	writeFile(t, project, "b.txt", "hello")
+
+	// duplicates outside the project (3 bytes): should still be found
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// only the group outside the project
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+	if len(groups[3]) != 2 {
+		t.Errorf("expected 2 files outside the project, got %d", len(groups[3]))
+	}
+}
+
+// With includeProjects = true, the project is scanned too
+func TestWalkIncludeProjects(t *testing.T) {
+	dir := t.TempDir()
+	project := filepath.Join(dir, "project")
+
+	// create project/.git (MkdirAll also creates "project")
+	err := os.MkdirAll(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// same files as in TestWalkSkipGitProject
+	writeFile(t, project, "a.txt", "hello")
+	writeFile(t, project, "b.txt", "hello")
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// both groups: inside and outside the project
+	if len(groups) != 2 {
+		t.Errorf("expected 2 groups, got %d", len(groups))
+	}
+	if len(groups[5]) != 2 {
+		t.Errorf("expected 2 files inside the project, got %d", len(groups[5]))
+	}
+}
+
+// A subfolder called "node_modules" gets skipped
+func TestWalkSkipNodeModules(t *testing.T) {
+	dir := t.TempDir()
+	modules := filepath.Join(dir, "node_modules")
+
+	err := os.Mkdir(modules, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// duplicates inside node_modules (5 bytes): should be skipped
+	writeFile(t, modules, "a.txt", "hello")
+	writeFile(t, modules, "b.txt", "hello")
+
+	// duplicates outside (3 bytes): should still be found
+	writeFile(t, dir, "c.txt", "bye")
+	writeFile(t, dir, "d.txt", "bye")
+
+	groups, err := Walk(dir, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// only the group outside node_modules
+	if len(groups) != 1 {
+		t.Errorf("expected 1 group, got %d", len(groups))
+	}
+	if len(groups[3]) != 2 {
+		t.Errorf("expected 2 files outside node_modules, got %d", len(groups[3]))
+	}
+}
+
+// IsProject finds a git project, but not a normal folder
+func TestIsProject(t *testing.T) {
+	normal := t.TempDir()
+	if IsProject(normal) {
+		t.Errorf("normal folder should not be a project")
+	}
+
+	project := t.TempDir()
+	err := os.Mkdir(filepath.Join(project, ".git"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IsProject(project) {
+		t.Errorf("folder with .git should be a project")
 	}
 }
 
