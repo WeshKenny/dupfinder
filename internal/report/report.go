@@ -50,7 +50,7 @@ func SumOutput(groups map[string]hasher.Group) {
 	}
 
 	// summary at the end
-	fmt.Printf("\nFound: %d %s, %d extra %s\n", len(groups), groupWord, extra, extraWord)
+	fmt.Printf("\nFound: %d %s, %d %s can be removed\n", len(groups), groupWord, extra, extraWord)
 	fmt.Printf("Wasted: %s\n", formatSize(wasted))
 }
 
