@@ -63,3 +63,17 @@ func NewestFile(paths []string) (string, error) {
 
 	return newestPath, nil
 }
+
+// ExtraFiles return all paths except kept files
+func ExtraFiles(paths []string, keep string) []string {
+
+	extrafiles := []string{}
+
+	for _, path := range paths {
+		if path != keep {
+			extrafiles = append(extrafiles, path)
+		}
+	}
+	return extrafiles
+
+}

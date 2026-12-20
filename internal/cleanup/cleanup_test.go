@@ -49,6 +49,22 @@ func TestNewestFile(t *testing.T) {
 	}
 }
 
+func TestExtraFiles(t *testing.T) {
+	paths := []string{"a.txt", "b.txt", "c.txt"}
+
+	extra := ExtraFiles(paths, "b.txt")
+
+	// 1. two files left?
+	if len(extra) != 2 {
+		t.Fatalf("expected 2 files, got %d", len(extra))
+	}
+
+	// 2. the right ones? (b.txt is kept, so it must be missing)
+	if extra[0] != "a.txt" || extra[1] != "c.txt" {
+		t.Errorf("expected a.txt and c.txt, got %v", extra)
+	}
+}
+
 // writeFile creates a file and sets its date to the given year.
 func writeFile(t *testing.T, dir, name, content string, year int) string {
 	t.Helper()
