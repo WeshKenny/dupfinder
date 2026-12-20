@@ -39,6 +39,7 @@ dupfinder only **shows** duplicates. It does not delete or move anything.
 
 - **Empty files** (0 bytes): they all look the same, but are no real duplicates.
 - **Project folders**: a folder with a `.git` inside, or a folder called `node_modules`. Files in there are needed by the project, even if they are duplicates. The whole folder is skipped, with everything inside.
+- **`.git` folders**: always skipped, even with `--include-projects`. They hold git's own data, not your files.
 
 If the folder you start with is a project folder itself, dupfinder stops with a message. Use `--include-projects` to scan project folders anyway.
 
@@ -81,7 +82,7 @@ Without installing:
 go run . <folder>
 ```
 
-Exit codes: `0` = ok, `1` = error (e.g. folder not found, folder is a project), `2` = wrong usage.
+Exit codes: `0` = ok, `1` = error (e.g. folder not found, folder is a project), `2` = wrong usage (e.g. no folder given, unknown `--keep` value).
 
 ## Roadmap
 
@@ -89,7 +90,7 @@ Planned next steps (small steps, one feature per release):
 
 - ~~Show which copy to keep (oldest or newest).~~ Done in v0.2.0 (`--keep`).
 - ~~Skip empty files and project folders.~~ Done in v0.3.0 (`--include-projects` to scan them anyway).
-- Always skip the `.git` folder itself, even with `--include-projects`.
+- ~~Always skip the `.git` folder itself, even with `--include-projects`.~~ Done in v0.3.1.
 - `--dry-run`: show which files **would** be removed, without changing anything.
 - **Remove duplicates** with a safety net: ask for confirmation and move files to a trash folder instead of deleting them for good.
 - Options like `--min-size`, only certain file types, exclude folders.
@@ -113,7 +114,7 @@ Every push and pull request to `main` runs vet, tests and build on GitHub Action
 Build with a version number:
 
 ```
-go build -ldflags "-X main.version=v0.3.0"
+go build -ldflags "-X main.version=v0.3.1"
 ```
 
 ## Project structure

@@ -233,6 +233,34 @@ func TestIsProject(t *testing.T) {
 	}
 }
 
+// Checking if .git folder is getting skiped
+func TestWalkAlwaysSkipGitFolder(t *testing.T) {
+
+	// create folder
+	dir := t.TempDir()
+	gitfolder := filepath.Join(dir, ".git")
+
+	//create the .git folder
+	err := os.Mkdir(gitfolder, 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// create files in folder
+	writeFile(t, gitfolder, "a.txt", "hello")
+	writeFile(t, gitfolder, "b.txt", "hello")
+
+	groups, err := Walk(dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// no files should be found
+	if len(groups) != 0 {
+		t.Errorf("expected 0 files got %v", len(groups))
+	}
+}
+
 // writeFile creates a file in dir with the given content.
 // t is passed in so we can call t.Fatal on errors.
 func writeFile(t *testing.T, dir string, name string, content string) {

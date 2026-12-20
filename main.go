@@ -17,7 +17,7 @@ func main() {
 	// read options from the command line, e.g. "dupfinder --version"
 	showVersion := flag.Bool("version", false, "show version")
 	// e.g. "dupfinder --keep newest <folder>", without --keep it is "oldest"
-	keepFile := flag.String("keep", "oldest", "which copy to keep: oldest")
+	keepFile := flag.String("keep", "oldest", "Define which of the duplicate files should be kept. Options are 'newest' or 'oldest'")
 	// set --include-projects to check for duplicated files in projects aswell
 	includeProjects := flag.Bool("include-projects", false, "include project folders to scan for duplicated files")
 
@@ -35,6 +35,11 @@ func main() {
 	}
 	dir := flag.Arg(0)
 
+	// Check if flag --keep is set correctly before scanning
+	if *keepFile != "oldest" && *keepFile != "newest" {
+		fmt.Fprintln(os.Stderr, "unknown value for --keep:", *keepFile, "(use oldest or newest)")
+		os.Exit(2)
+	}
 	// a project folder (git, node_modules) is never scanned: its files are needed
 	if !*includeProjects && scan.IsProject(dir) {
 		fmt.Fprintln(os.Stderr, dir, "is a project folder (git or node_modules), nothing to scan.")

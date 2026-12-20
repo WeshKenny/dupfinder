@@ -21,6 +21,12 @@ func Walk(dir string, includeProjects bool) (map[int64][]string, error) {
 		}
 
 		if d.IsDir() {
+
+			// .git folder: always skip
+			if d.Name() == ".git" {
+				return filepath.SkipDir
+			}
+
 			// project folder: skip it with everything inside
 			if !includeProjects && IsProject(path) {
 				return filepath.SkipDir

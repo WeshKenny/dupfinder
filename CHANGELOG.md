@@ -4,6 +4,20 @@ All notable changes per version.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+Small improvements for the flags.
+
+### Changed
+
+- `.git` folders are always skipped, even with `--include-projects`.
+- `--keep` is checked right at the start, before scanning. An unknown value stops dupfinder at once (exit code `2`, wrong usage).
+- Clearer help text for `--keep`.
+
+### Added
+
+- Test that a `.git` folder is skipped with `--include-projects`.
+
 ## [0.3.0] - 2026-12-20
 
 dupfinder now skips files and folders that are no real duplicates or should never be touched.
