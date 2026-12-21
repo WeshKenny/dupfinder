@@ -2,7 +2,9 @@
 package cleanup
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
 )
 
 // OldestFile returns the path of the oldest file in paths.
@@ -75,5 +77,41 @@ func ExtraFiles(paths []string, keep string) []string {
 		}
 	}
 	return extrafiles
+}
 
+// TrashDir returns the trash folder inside dir.
+func TrashDir(dir string) string {
+	return filepath.Join(dir, "dupfinder-trash")
+}
+
+// MoveFiles moves the files into the trash folder inside dir.
+// Subfolders are kept: dir\sub\a.txt goes to dir\dupfinder-trash\sub\a.txt
+func MoveFiles(paths []string, dir string) error {
+	trashDir := TrashDir(dir)
+
+	for _, file := range paths {
+		// part after dir, e.g. "sub\a.txt"
+		rel, err := filepath.Rel(dir, file)
+		if err != nil {
+			return err
+		}
+		newPath := filepath.Join(trashDir, rel)
+
+		// never overwrite a file that is already in the trash
+		if _, err := os.Stat(newPath); err == nil {
+			return fmt.Errorf("already in trash: %s", newPath)
+		}
+
+		// create the folder for the new place (Rename can't do that)
+		err = os.MkdirAll(filepath.Dir(newPath), 0755)
+		if err != nil {
+			return err
+		}
+
+		err = os.Rename(file, newPath)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

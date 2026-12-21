@@ -20,6 +20,7 @@ func main() {
 	keepFile := flag.String("keep", "oldest", "Define which of the duplicate files should be kept. Options are 'newest' or 'oldest'")
 	// set --include-projects to check for duplicated files in projects aswell
 	includeProjects := flag.Bool("include-projects", false, "include project folders to scan for duplicated files")
+	moveDupes := flag.Bool("move", false, "Move not kept files to <folder>/dupfinder-trash")
 
 	flag.Parse()
 
@@ -96,4 +97,20 @@ func main() {
 
 	// 4. report – print the duplicates, [keep] marks the copy to keep
 	report.SumOutput(hashgroups)
+
+	if *moveDupes {
+		var toMove []string
+		for _, group := range hashgroups {
+			extra := cleanup.ExtraFiles(group.Paths, group.Keep)
+			for _, path := range extra {
+				toMove = append(toMove, path)
+			}
+		}
+
+		fmt.Println("\nWould move:")
+		for _, path := range toMove {
+			fmt.Println("  " + path)
+		}
+		fmt.Printf("Would move %d files\n", len(toMove))
+	}
 }
